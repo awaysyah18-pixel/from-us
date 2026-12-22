@@ -139,7 +139,7 @@ hitungHari();
 let urutan = 0;
 function terbangkanLirik() {
   const tempel = $('#teksLirik').textContent.split('\n').map(t => t.trim()).filter(Boolean);
-  const baris = tempel.length ? tempel : ['Dadah Romeo!', 'Dadah Fadli!', 'Jangan lupa kabarin', 'Kapan nongkrong lagi?'];
+  const baris = tempel.length ? tempel : ['How can we not talk about family', 'when familys all that we got', 'Everything I went through', 'Everything I went through','And now you gon be with me','for the last ride','without you, my friend','and I ll tell you all about it','when I see you again','weve come a long way','from where we began','];
   const el = document.createElement('span');
   el.className = 'terbang';
   el.textContent = '♪ ' + baris[urutan++ % baris.length];
