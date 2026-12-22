@@ -1,1 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dadah Romeo & Fadli</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,sans-serif;color:#fff8e7;text-align:center;overflow-x:hidden;
+  background:linear-gradient(rgba(14,24,52,.55),rgba(14,24,52,.75)),url("background.jpg") center/cover fixed #16244a}
+section{padding:56px 16px;max-width:960px;margin:auto}
+#buka{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+h1,h2{font-family:Caveat,cursive;line-height:1.1}
+h1{font-size:clamp(3rem,12vw,6rem)} h2{font-size:2.5rem;margin-bottom:28px}
+button{font:800 1rem Nunito,sans-serif;background:#ffc94d;color:#16244a;border:0;border-radius:40px;padding:14px 28px;cursor:pointer}
+#isi{display:none}
+#galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 18px}
+.foto{background:#fffdf6;color:#23305c;padding:8px 8px 6px;box-shadow:0 10px 24px #0007;cursor:pointer;transform:rotate(var(--r));transition:transform .5s;position:relative}
+.foto::before{content:"";position:absolute;top:-10px;left:42%;width:16%;height:24px;background:#ffc94d;border-radius:3px}
+.foto:hover,.foto:focus-visible{transform:rotate(0) scale(1.06);z-index:2}
+.gbr{aspect-ratio:1;background:#c9d1ea center/cover;display:grid;place-items:center;font-size:.8rem}
+.foto p{font:700 1.35rem Caveat,cursive;padding-top:6px;min-height:52px}
+#zoom{position:fixed;inset:0;background:#000d;display:none;place-items:center;padding:20px;z-index:9}
+#zoom img{max-width:100%;max-height:85vh}
+#surat{font:700 1.6rem/1.5 Caveat,cursive;background:#fffdf6;color:#23305c;padding:28px;border-radius:6px;min-height:280px;text-align:left;white-space:pre-line}
+#lirik{white-space:pre-line;line-height:2;max-height:320px;overflow:auto}
+.pesawat{position:fixed;bottom:-50px;font-size:2rem;animation:terbang 4s ease-in forwards;pointer-events:none}
+@keyframes terbang{to{transform:translate(40vw,-120vh)}}
+@media(prefers-reduced-motion:reduce){.pesawat{display:none}}
+input[type=date]{font:800 1.1rem Nunito,sans-serif;padding:10px 18px;border-radius:30px;border:0}
+.terbang{position:fixed;bottom:-60px;font:700 1.7rem Caveat,cursive;color:#ffe29a;text-shadow:0 2px 8px #000;pointer-events:none;z-index:5;max-width:80vw;animation:naik 9s linear forwards}
+@keyframes naik{15%,80%{opacity:1}0%,100%{opacity:0}to{transform:translate(var(--x),-110vh) rotate(var(--p))}}
+@media(prefers-reduced-motion:reduce){.terbang{display:none}}
+#gembok{width:min(320px,90vw)}
+#gagang{width:62%;height:130px;margin:auto;border:24px solid #d9dde8;border-bottom:0;border-radius:120px 120px 0 0;transform-origin:88% 100%;transition:transform .8s}
+#badan{background:linear-gradient(#ffd66b,#e9a92c);color:#16244a;border-radius:28px;padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 16px 40px #0008}
+#badan button{background:#16244a;color:#fff8e7}
+.terbuka #gagang{transform:translateY(-28px) rotate(28deg)}
+</style>
+</head>
+<body>
 
+<section id="buka">
+  <h1>Romeo &amp; Fadli, mau ke mana nih?</h1>
+  <div id="gembok">
+    <div id="gagang"></div>
+    <div id="badan">
+      <label for="tanggal">Kapan pertama kita kenal?</label>
+      <input type="date" id="tanggal">
+      <p id="hitung" aria-live="polite"></p>
+      <button id="mulai">Buka gemboknya</button>
+    </div>
+  </div>
+</section>
+
+<main id="isi">
+  <section>
+    <h2>Kelakuan kita dulu</h2>
+    <div id="galeri"></div>
+  </section>
+  <section>
+    <h2>Baca dulu, jangan di-skip</h2>
+    <div id="surat"></div>
+  </section>
+  <section>
+    <h2>See You Again</h2>
+    <p>Wiz Khalifa ft. Charlie Puth</p><br>
+    <audio id="lagu" src="lagu.mp3" controls loop></audio>
+    <div id="lirik"></div>
+  </section>
+  <section>
+    <button id="kirim">Kirim doa buat kalian</button>
+    <h2 id="doa" style="margin-top:24px"></h2>
+  </section>
+</main>
+
+<div id="zoom"><img alt="Foto diperbesar"></div>
+
+<!-- TEMPEL LIRIK LAGU DI ANTARA DUA TAG DI BAWAH INI -->
+<script type="text/plain" id="teksLirik">
+</script>
+
+<script>
+// ====== UBAH DI SINI ======
+const SURAT = `Woi, Romeo sama Fadli!
+
+Jadi beneran pergi nih? Bakal sepi dong tongkrongan.
+Makasih ya udah nemenin pas lagi seru, lagi pusing, sampai lagi nggak jelas.
+Di sana jaga diri, kejar tuh mimpi kalian, tapi jangan sombong. Chat dibales!
+Kalau free, kabarin. Kita nongkrong lagi.
+
+Dari temen kalian, Away`;
+
+const CAPTION = [ // tambah baris = tambah foto
+  "Pas baru kenal","Masih sok jaim","Geng solid","Ngakak nggak jelas",
+  "Ngegrill jawane","Korban tugas","Aib terbaik","Gas jalan-jalan",
+  "Muka bantal","Hari paling seru","Full team","Dadah dulu ya"
+];
+// ==========================
+
+const $ = s => document.querySelector(s);
+
+CAPTION.forEach((teks, i) => {
+  const file = `foto${i+1}.jpg`;
+  const el = document.createElement('div');
+  el.className = 'foto';
+  el.tabIndex = 0;
+  el.style.setProperty('--r', (i % 2 ? 3 : -3) + 'deg');
+  el.innerHTML = `<div class="gbr">${file}</div><p>${teks}</p>`;
+  $('#galeri').append(el);
+  const img = new Image();
+  img.onload = () => {
+    const g = el.querySelector('.gbr');
+    g.style.backgroundImage = `url("${file}")`;
+    g.textContent = '';
+    el.onclick = () => { $('#zoom img').src = file; $('#zoom').style.display = 'grid'; };
+    el.onkeydown = e => { if (e.key === 'Enter') el.onclick(); };
+  };
+  img.src = file;
+});
+$('#zoom').onclick = () => $('#zoom').style.display = 'none';
+
+$('#lirik').textContent = $('#teksLirik').textContent.trim();
+
+// Isi jika ingin tanggal sudah terisi, format TAHUN-BULAN-HARI
+const TANGGAL_KENAL = '';
+
+function hitungHari() {
+  const v = $('#tanggal').value;
+  if (!v) { $('#hitung').textContent = ''; return; }
+  const hari = Math.floor((Date.now() - new Date(v + 'T00:00')) / 86400000);
+  $('#hitung').textContent = hari < 0 ? 'Lah, itu tanggalnya belum kejadian.' : `Udah ${hari} hari kita temenan, gila!`;
+}
+$('#tanggal').value = TANGGAL_KENAL;
+$('#tanggal').oninput = hitungHari;
+hitungHari();
+
+let urutan = 0;
+function terbangkanLirik() {
+  const tempel = $('#teksLirik').textContent.split('\n').map(t => t.trim()).filter(Boolean);
+  const baris = tempel.length ? tempel : ['Dadah Romeo!', 'Dadah Fadli!', 'Jangan lupa kabarin', 'Kapan nongkrong lagi?'];
+  const el = document.createElement('span');
+  el.className = 'terbang';
+  el.textContent = '♪ ' + baris[urutan++ % baris.length];
+  el.style.left = Math.random() * 50 + 'vw';
+  el.style.setProperty('--x', (Math.random() * 20 - 5) + 'vw');
+  el.style.setProperty('--p', (Math.random() * 16 - 8) + 'deg');
+  document.body.append(el);
+  setTimeout(() => el.remove(), 9000);
+}
+
+$('#mulai').onclick = () => {
+  $('#mulai').disabled = true;
+  $('#gembok').classList.add('terbuka');
+  $('#lagu').play().catch(() => {});
+  setTimeout(bukaIsi, 1100);
+};
+
+function bukaIsi() {
+  terbangkanLirik();
+  setInterval(terbangkanLirik, 2200);
+  $('#buka').style.display = 'none';
+  $('#isi').style.display = 'block';
+  let i = 0;
+  const ketik = setInterval(() => {
+    $('#surat').textContent = SURAT.slice(0, ++i);
+    if (i >= SURAT.length) clearInterval(ketik);
+  }, 35);
+}
+
+$('#kirim').onclick = () => {
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('span');
+    p.className = 'pesawat';
+    p.textContent = '✈️';
+    p.style.left = Math.random() * 90 + 'vw';
+    p.style.animationDelay = Math.random() + 's';
+    document.body.append(p);
+    setTimeout(() => p.remove(), 6000);
+  }
+  $('#doa').textContent = 'Sukses ya, Rom, Dli! Jangan lupa balik!';
+};
+</script>
+</body>
+</html>
